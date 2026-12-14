@@ -92,7 +92,6 @@ npm test
 
 Empat skenario diuji: hasil yang konsisten untuk masukan yang sama, selisih giliran ≤ 1 pada 18 warga selama 30 hari dengan 2 petugas per malam, tidak ada warga yang dijadwalkan pada tanggal berhalangan, dan peringatan ketika kandidat kurang dari kuota. Jika versi Node.js Anda belum bisa menjalankan berkas `.ts` secara langsung, gunakan `npx tsx --test test/scheduler.test.ts`.
 
-> Catatan: berkas tes memakai salinan fungsi `generateSchedule`, bukan mengimpor langsung dari `script.js`. Jika algoritma di `script.js` diubah, salinan di tes perlu disamakan secara manual.
 
 ## Penyimpanan Data
 
