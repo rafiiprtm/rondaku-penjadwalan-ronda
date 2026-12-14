@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="id" class="h-full bg-slate-50">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RondaKu - Sistem Penjadwalan Giliran Ronda Malam RT</title>
+    <meta name="description" content="Sistem Penjadwalan Giliran Ronda Malam RT Berbasis Web otomatis, adil, merata, dan transparan untuk pengurus dan warga." />
+    <meta property="og:title" content="RondaKu - Sistem Penjadwalan Giliran Ronda Malam RT" />
+    <meta property="og:description" content="Sistem Penjadwalan Giliran Ronda Malam RT Berbasis Web otomatis, adil, merata, dan transparan untuk pengurus dan warga." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#ecfdf5',
+                100: '#d1fae5',
+                600: '#059669',
+                700: '#047857',
+                800: '#065f46',
+                900: '#064e3b',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      /* Accessibility and mobile touch target enforcement */
+      button, a, input, select {
+        touch-action: manipulation;
+      }
+      /* Focus indicators for accessibility AA */
+      button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 2px solid #047857;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body class="min-h-full flex flex-col text-slate-900 bg-slate-50 font-sans antialiased">
+    <!-- Skip to content for accessibility -->
+    <a href="#main-tab-content" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 bg-emerald-800 text-white px-4 py-2 rounded-lg font-bold z-50">
+      Lewati ke konten utama
+    </a>
+
+    <!-- Top Application Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+          
+          <!-- Logo & Brand Info -->
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">RondaKu</span>
+                <span class="hidden md:inline-block text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
+                  RT 04 / RW 08
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 hidden sm:block">Sistem Penjadwalan Giliran Ronda Malam RT Otomatis & Adil</p>
+            </div>
+          </div>
+
+          <!-- Controls: Peran Switcher & Reset Demo -->
+          <div class="flex items-center gap-1.5 sm:gap-3">
+            <!-- Role Toggle -->
+            <div class="flex items-center p-0.5 sm:p-1 bg-slate-100 rounded-xl border border-slate-200" role="group" aria-label="Pilih Peran Pengguna">
+              <button id="btn-role-pengurus" class="px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-800 text-white shadow-sm ring-2 ring-emerald-500 focus:outline-none min-h-[44px]">
+                Pengurus
+              </button>
+              <button id="btn-role-warga" class="px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition focus:outline-none min-h-[44px]">
+                Warga
+              </button>
+            </div>
+
+            <!-- Resident Selector (Shows only when Warga role is active) -->
+            <div id="resident-selector-container" class="hidden items-center max-w-[140px] sm:max-w-xs">
+              <label for="resident-select" class="sr-only">Pilih Warga</label>
+              <select id="resident-select" class="w-full text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-blue-300 bg-blue-50 text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px] truncate" aria-label="Pilih identitas warga">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+
+            <!-- Reset Demo Data -->
+            <button id="btn-reset-demo" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-medium rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition min-h-[44px]" title="Kembalikan ke data contoh simulasi RT">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              <span class="hidden md:inline">Reset Data Contoh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs Bar -->
+        <nav class="flex items-center gap-1 sm:gap-2 py-2 overflow-x-auto border-t border-slate-100 scrollbar-none" aria-label="Menu Aplikasi">
+          <button data-tab-target="dashboard" class="tab-btn flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 text-white shadow-sm min-h-[44px] whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+            </svg>
+            Dashboard
+          </button>
+          <button data-tab-target="jadwal" class="tab-btn flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 min-h-[44px] whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            Jadwal Ronda
+          </button>
+          <button data-tab-target="peserta" class="tab-btn tab-pengurus-only flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 min-h-[44px] whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            Peserta & Berhalangan
+          </button>
+          <button data-tab-target="pengaturan" class="tab-btn tab-pengurus-only flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 min-h-[44px] whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            Pengaturan Jadwal
+          </button>
+          <button data-tab-target="riwayat" class="tab-btn flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 min-h-[44px] whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Riwayat Tukar Giliran
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Dynamic Content View Target -->
+      <section id="main-tab-content" aria-live="polite">
+        <!-- Rendered by script.js -->
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-5 text-center text-xs text-slate-500">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p><strong>RondaKu</strong> &bull; Prototipe Proyek ICT Sistem Penjadwalan Giliran Ronda Malam RT Berbasis Web</p>
+      
+      </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL DIALOGS -->
+    <!-- ========================================== -->
+
+    <!-- Modal 1: Tambah / Ubah Peserta -->
+    <div id="modal-resident" class="modal-container hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-resident-title">
+      <div class="modal-overlay fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 id="modal-resident-title" class="text-lg font-bold text-slate-900">Tambah Peserta Ronda</h3>
+            <button data-close-modal class="text-slate-400 hover:text-slate-600 p-2 rounded-lg min-h-[44px] min-w-[44px] inline-flex items-center justify-center" aria-label="Tutup jendela">
+              &times;
+            </button>
+          </div>
+          
+          <form id="form-resident" class="mt-4 space-y-4">
+            <input type="hidden" id="resident-form-id">
+            <div>
+              <label for="resident-form-name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Lengkap Warga</label>
+              <input type="text" id="resident-form-name" placeholder="Contoh: Pak Supriadi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none min-h-[44px]" required>
+            </div>
+            <div>
+              <label for="resident-form-house" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nomor / Blok Rumah</label>
+              <input type="text" id="resident-form-house" placeholder="Contoh: Blok B2/14" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none min-h-[44px]" required>
+            </div>
+
+            <div id="resident-form-error" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-xl"></div>
+
+            <div class="pt-3 flex items-center justify-end gap-2">
+              <button type="button" data-close-modal class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 min-h-[44px]">Batal</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm min-h-[44px]">Simpan Data</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: Catat Tanggal Berhalangan Warga -->
+    <div id="modal-unavail" class="modal-container hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-unavail-title">
+      <div class="modal-overlay fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 id="modal-unavail-title" class="text-lg font-bold text-slate-900">Tanggal Berhalangan Warga</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Warga: <span id="unavail-resident-name" class="font-bold text-slate-800">-</span></p>
+            </div>
+            <button data-close-modal class="text-slate-400 hover:text-slate-600 p-2 rounded-lg min-h-[44px] min-w-[44px] inline-flex items-center justify-center" aria-label="Tutup jendela">
+              &times;
+            </button>
+          </div>
+
+          <div class="mt-4 space-y-4">
+            <p class="text-xs text-slate-600">
+              Pilih tanggal ketika warga tidak dapat bertugas ronda malam. Warga ini tidak akan dijadwalkan oleh sistem pada tanggal yang dipilih.
+            </p>
+
+            <div class="flex items-center gap-2">
+              <div class="flex-1">
+                <label for="unavail-date-input" class="sr-only">Pilih Tanggal</label>
+                <input type="date" id="unavail-date-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
+              </div>
+              <button id="btn-add-single-unavail" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 min-h-[44px]">
+                + Tambah Tanggal
+              </button>
+            </div>
+
+            <div id="unavail-error" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-xl"></div>
+
+            <div class="mt-4">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-2">Daftar Tanggal Berhalangan Tercatat:</span>
+              <div id="unavail-dates-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end">
+              <button type="button" data-close-modal class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 min-h-[44px]">
+                Selesai
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Ubah Manual Petugas Suatu Malam -->
+    <div id="modal-manual-edit" class="modal-container hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-manual-title">
+      <div class="modal-overlay fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 id="modal-manual-title" class="text-lg font-bold text-slate-900">Ubah Petugas Ronda Manual</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Malam: <span id="manual-edit-date-title" class="font-bold text-emerald-700">-</span></p>
+            </div>
+            <button data-close-modal class="text-slate-400 hover:text-slate-600 p-2 rounded-lg min-h-[44px] min-w-[44px] inline-flex items-center justify-center" aria-label="Tutup jendela">
+              &times;
+            </button>
+          </div>
+
+          <div class="mt-4 space-y-4">
+            <p class="text-xs text-slate-600">
+              Ganti petugas pada slot malam ini. Sistem akan memeriksa apakah warga berhalangan atau sudah memiliki tugas di malam yang sama.
+            </p>
+
+            <div id="manual-edit-slots" class="space-y-3">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <div id="manual-edit-error" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-xl"></div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end">
+              <button type="button" data-close-modal class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 min-h-[44px]">
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 4: Catat Tukar Giliran Antara Dua Warga -->
+    <div id="modal-swap" class="modal-container hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-swap-title">
+      <div class="modal-overlay fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 id="modal-swap-title" class="text-lg font-bold text-slate-900">Catat Tukar Giliran Ronda</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Penukaran tugas antara dua warga dengan pencatatan riwayat resmi</p>
+            </div>
+            <button data-close-modal class="text-slate-400 hover:text-slate-600 p-2 rounded-lg min-h-[44px] min-w-[44px] inline-flex items-center justify-center" aria-label="Tutup jendela">
+              &times;
+            </button>
+          </div>
+
+          <div class="mt-4 space-y-4">
+            <!-- Grid 2 Pihak -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Warga A -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <span class="text-xs font-bold text-slate-800 uppercase block">Pihak 1 (Warga A)</span>
+                <div>
+                  <label for="swap-date-a" class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Tugas Saat Ini:</label>
+                  <select id="swap-date-a" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none min-h-[44px]"></select>
+                </div>
+                <div>
+                  <label for="swap-resident-a" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Warga A:</label>
+                  <select id="swap-resident-a" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none min-h-[44px]"></select>
+                </div>
+              </div>
+
+              <!-- Warga B -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <span class="text-xs font-bold text-slate-800 uppercase block">Pihak 2 (Warga B)</span>
+                <div>
+                  <label for="swap-date-b" class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Tugas Saat Ini:</label>
+                  <select id="swap-date-b" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none min-h-[44px]"></select>
+                </div>
+                <div>
+                  <label for="swap-resident-b" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Warga B:</label>
+                  <select id="swap-resident-b" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none min-h-[44px]"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Catatan Alasan -->
+            <div>
+              <label for="swap-notes" class="block text-xs font-bold text-slate-700 uppercase mb-1">Catatan / Alasan Tukar (Opsional)</label>
+              <input type="text" id="swap-notes" placeholder="Contoh: Pak Joko ada acara keluarga mendadak" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none min-h-[44px]">
+            </div>
+
+            <!-- Error message container -->
+            <div id="swap-error" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-xl"></div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+              <button type="button" data-close-modal class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 min-h-[44px]">
+                Batal
+              </button>
+              <button type="button" id="btn-execute-swap" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm min-h-[44px]">
+                Konfirmasi & Tukar Giliran
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification (Floating Notification) -->
+    <aside id="global-toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 px-4 py-3 bg-slate-900 text-white rounded-xl shadow-lg border border-slate-800" role="status" aria-live="assertive">
+      <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+      <p id="toast-message" class="text-sm font-medium">Pemberitahuan</p>
+    </aside>
+
+    <!-- Load Application Script -->
+    <script src="script.js"></script>
+  </body>
+</html>
